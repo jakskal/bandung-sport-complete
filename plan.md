@@ -327,6 +327,13 @@ Keputusan kunci:
   founder: Lembang & Cimahi tetap dianggap "Bandung" untuk `area` — jangan
   diusulkan diganti/dipindah.
 
+- **Sesi 2026-11-22..27 -- ARAH BARU: persiapan PT Len (mulai 2 Des) +
+  step 2a peta dasar SELESAI** (`fe@e4e5bbe` + `fe@936c2a9`). S14/S15
+  di-skip atas keputusan founder. Peta Leaflet (OSM) di ListPage ikut filter
+  URL; tipe `VenueSummary` di `src/types/venue.ts`; fix ikon marker Vite
+  (`imagePath = ''`). Typecheck/lint/build hijau. Berikutnya: step 2b
+  (sinkron list <-> peta + hook + Vitest). Detail: `docs/handoff.md` § ARAH BARU.
+
 ## Nanti (ide yang sengaja ditunda — jangan dikerjakan)
 
 - Enum `priceUnit` belum punya `quarterly` (paket 3 bulan) dan

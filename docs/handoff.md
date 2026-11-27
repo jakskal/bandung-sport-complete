@@ -3,8 +3,9 @@
 > Dokumen serah-terima untuk AI agent / thread baru. Perbarui setiap sesi
 > selesai (bersama `plan.md` § Status dan `AGENTS.md`).
 >
-> Terakhir diperbarui: **2026-10-30** (S8 & S13 live; S12 sengaja belum
-> dicentang, gerbang tes dipindah ke S15; sesi aktif: S14 → S15).
+> Terakhir diperbarui: **2026-11-27** (ARAH BARU 2026-11-22: persiapan kerja
+> di PT Len; S14/S15 di-skip; step 2a peta dasar SELESAI `fe@936c2a9`;
+> berikutnya step 2b sinkron list <-> peta).
 
 ---
 
@@ -74,7 +75,43 @@ React sekaligus punya portofolio full-stack live.
   "oh list doang" -> paham bentuknya (Q1) tapi tidak menangkap pembeda (Q3).
   Ambang: Q1 >= 2/3 DAN Q3 >= 1/3.
 
-## TUGASMU SEKARANG (urutan)
+## ARAH BARU (2026-11-22) -- MENGGANTIKAN "TUGASMU SEKARANG" DI BAWAH
+Founder mulai kerja di PT Len (divisi IoT, tim FE/peta-heavy) 2 Des 2026.
+Tujuan sampai 1 Des: siap produktif di Len, bukan nambah fitur demi fitur.
+- S14 (input data) & S15 (tes ke teman) DI-SKIP atas keputusan founder.
+  Jangan disuruh. (Info S14 di bawah tinggal sejarah.)
+- Step 2 -- Peta di Bandung Sport (2-3 sesi):
+  a. **SELESAI 2026-11-27** (`fe@e4e5bbe` prettier, `fe@936c2a9` fitur):
+     `src/types/venue.ts` (`VenueSummary` dkk, union literal untuk
+     tier/priceUnit/priceVisibility), `src/components/VenueMap/VenueMap.tsx`
+     (OSM, center Bandung, Marker+Popup nama + Link `/tempat/:id`, venue tanpa
+     lat/lng disaring), dipasang di `ListPage` dengan `visibleVenues`.
+     Founder sengaja pakai `venue.lat!` (non-null assertion) setelah filter;
+     type predicate sudah dijelaskan dan DITOLAK founder (terlalu ribet) --
+     jangan diusulkan lagi. Peta juga tampil saat loading/error (diketahui).
+  b. **BERIKUTNYA**: sinkron list <-> peta -- klik kartu -> peta fokus; klik
+     marker -> kartu highlight. Logika dipisah jadi hook + 1 test (Vitest +
+     Testing Library; AI boleh setup tooling-nya).
+  Komponen baru ditulis .tsx; kode lama tetap JS.
+- Step 3 -- Sandbox terpisah ala IoT (2-3 sesi), data sintetis: 5.000 titik
+  (rasakan lambat -> clustering/canvas), 50 perangkat bergerak tiap 1 dtk
+  tanpa re-render seluruh peta, klik perangkat -> polyline riwayat lokasi.
+- Step 1 (evaluasi, setelah step 3): founder menjelaskan ulang frontend
+  take-home Len (~/angling/Takehome test/PT len-iot/frontend) dengan
+  kata-katanya sendiri.
+- Gaya tutor yang diminta founder (2026-11-22..27):
+  - Instruksi harus konkret: path file lengkap, langkah bernomor, langkah
+    kecil satu per satu. Jangan anggap founder tahu dasar TS/Leaflet --
+    jelaskan dulu konsepnya (singkat, tidak bloated).
+  - **Jebakan yang sudah diketahui DISEBUT DI DEPAN**, jangan dijadikan
+    teka-teki (keputusan 2026-11-27, menggantikan aturan brief 22 Nov
+    "jebakan ditemukan sendiri").
+  - Kode FE yang dirender tetap ditulis founder; tooling/config boleh AI.
+  - Tutup sesi: typecheck + lint + build hijau, founder jelaskan pendekatan
+    dalam 3 kalimat (latihan standup). Commit/push setelah founder review
+    diff (founder boleh menyuruh AI yang commit+push).
+
+## TUGASMU SEKARANG (urutan) -- SEJARAH, digantikan ARAH BARU di atas
 1. JANGAN nyuruh founder menjalankan tes 5 detik screenshot -- keputusan
    2026-10-29: tes DIPINDAH ke S15 (link live ke 5 orang). S12 dibiarkan
    BELUM dicentang; itu disengaja, bukan kelupaan.
@@ -116,6 +153,18 @@ React sekaligus punya portofolio full-stack live.
    sesi diketahui (Urban Gym PT, Peak Padel).
 
 ## JEBAKAN YANG PERLU DIINGAT
+- Leaflet: wajib `import 'leaflet/dist/leaflet.css'` dan `MapContainer`
+  butuh tinggi eksplisit (`height: 400`); `height: '100%'` di parent tanpa
+  tinggi = 0px, peta tak terlihat.
+- Leaflet 1.9 + Vite: ikon marker. `Icon.Default` menyusun URL = imagePath
+  (tebakan dari CSS) + iconUrl. Tanpa fix: dev jalan, build rusak (CSS jadi
+  data: URI -> tebakan ''); mergeOptions saja: dev rusak (path dobel).
+  Fix yang dipakai: `L.Icon.Default.imagePath = ''` + `mergeOptions` dengan
+  URL hasil import Vite.
+- `npm run preview` (port 4173) ditolak CORS BE lokal (`ALLOWED_ORIGINS`
+  cuma 5173) -> pakai `npm run preview -- --port 5173`.
+- Komponen react-leaflet (`Marker`, `Popup`) di-import dari `react-leaflet`,
+  BUKAN `L.Marker` (itu class Leaflet biasa, bukan komponen JSX).
 - Founder sudah menolak arah copy ini (jangan diulang): "one stop",
   "kamus/buku harga/panduan" (subjek benda), "aku cariin" (one-man show),
   bahasa yang "terasa iklan". Yang diterima: pendek + label kategori, suara
@@ -142,7 +191,7 @@ Node: wajib pakai ~/.n/bin (v22); `node` default v16.
 BE: cd be && ALLOWED_ORIGINS=http://localhost:5173 make run   (port 8080)
     (root punya `make run-be` untuk yang sama)
 FE: cd fe && npm run dev                                      (port 5173)
-Cek: npm run lint && npm run build ; cd be && go test ./...
+Cek: npm run typecheck && npm run lint && npm run build ; cd be && go test ./...
 API: GET /api/venues, GET /api/venues/{id}, GET /health
 
 ## BENTUK DATA API
